@@ -78,7 +78,7 @@
           revealIO.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
     revealEls.forEach(function (el) { revealIO.observe(el); });
   }
 
@@ -109,18 +109,108 @@
     }
   }
 
-  /* ---- Cursor Spotlight on Cards ---- */
-  if (!reduced && window.matchMedia && window.matchMedia('(hover: hover)').matches) {
-    document.querySelectorAll('.service-card, .pkg-card').forEach(function (card) {
+  /* ---- 3D Interactive Card Tilt + Holographic Specular Sheen ---- */
+  if (!reduced && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.service-card, .pkg-card, .process-card, .trust-card, .info-card, .stat-box').forEach(function (card) {
       card.addEventListener('pointermove', function (e) {
         var r = card.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width;
+        var py = (e.clientY - r.top) / r.height;
+        var rx = (0.5 - py) * 10; // ±5 deg
+        var ry = (px - 0.5) * 12; // ±6 deg
         card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
         card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        card.style.transform = 'perspective(1000px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-4px)';
+      });
+      card.addEventListener('pointerleave', function () {
+        card.style.transform = '';
       });
     });
   }
 
-  /* ---- Global Markets Country Tabs (defined early so Hero Hub clicks can trigger it) ---- */
+  /* ---- Ambient 3D Floating Wireframe Polyhedra Background ---- */
+  function mountAmbient3D() {
+    if (reduced || document.getElementById('ambient3dCanvas')) return;
+    var amb = document.createElement('canvas');
+    amb.id = 'ambient3dCanvas';
+    amb.className = 'ambient-3d-canvas';
+    amb.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(amb, document.body.firstChild);
+    if (!amb.getContext) return;
+
+    var ctx = amb.getContext('2d');
+    var octaVerts = [
+      [0, 1, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1], [0, -1, 0]
+    ];
+    var octaEdges = [
+      [0, 1], [0, 2], [0, 3], [0, 4],
+      [5, 1], [5, 2], [5, 3], [5, 4],
+      [1, 2], [2, 3], [3, 4], [4, 1]
+    ];
+    var shapes = [
+      { x: 0.12, y: 0.22, size: 54, rx: 0.3, ry: 0.2, vx: 0.004, vy: 0.006, color: 'rgba(56, 189, 248, 0.16)' },
+      { x: 0.88, y: 0.18, size: 68, rx: 0.8, ry: 0.4, vx: -0.003, vy: 0.005, color: 'rgba(167, 139, 250, 0.14)' },
+      { x: 0.16, y: 0.78, size: 46, rx: 0.2, ry: 1.1, vx: 0.005, vy: -0.004, color: 'rgba(129, 140, 248, 0.14)' },
+      { x: 0.84, y: 0.68, size: 60, rx: 1.0, ry: 0.7, vx: -0.004, vy: -0.005, color: 'rgba(56, 189, 248, 0.13)' },
+      { x: 0.50, y: 0.48, size: 40, rx: 0.4, ry: 0.9, vx: 0.003, vy: 0.004, color: 'rgba(45, 212, 191, 0.10)' }
+    ];
+
+    var w = 0, h = 0, dpr = 1, raf = null;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      amb.width = Math.max(1, Math.floor(w * dpr));
+      amb.height = Math.max(1, Math.floor(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function proj(v, rx, ry, cx, cy, sz) {
+      var x = v[0], y = v[1], z = v[2];
+      // Rotate Y
+      var cosY = Math.cos(ry), sinY = Math.sin(ry);
+      var x1 = x * cosY - z * sinY;
+      var z1 = x * sinY + z * cosY;
+      // Rotate X
+      var cosX = Math.cos(rx), sinX = Math.sin(rx);
+      var y2 = y * cosX - z1 * sinX;
+      var z2 = y * sinX + z1 * cosX;
+      var scale = 3.2 / (3.2 - z2);
+      return [cx + x1 * sz * scale, cy + y2 * sz * scale];
+    }
+
+    function tick() {
+      if (document.hidden) { raf = null; return; }
+      ctx.clearRect(0, 0, w, h);
+      shapes.forEach(function (s) {
+        s.rx += s.vx;
+        s.ry += s.vy;
+        var cx = s.x * w;
+        var cy = s.y * h;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        octaEdges.forEach(function (e) {
+          var p1 = proj(octaVerts[e[0]], s.rx, s.ry, cx, cy, s.size);
+          var p2 = proj(octaVerts[e[1]], s.rx, s.ry, cx, cy, s.size);
+          ctx.moveTo(p1[0], p1[1]);
+          ctx.lineTo(p2[0], p2[1]);
+        });
+        ctx.stroke();
+      });
+      raf = requestAnimationFrame(tick);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && !raf) tick();
+    });
+    tick();
+  }
+  mountAmbient3D();
+
+  /* ---- Global Markets Country Tabs (early for 3D Globe click handoff) ---- */
   var countryTabs = document.querySelectorAll('.country-tab');
   var countryPanels = document.querySelectorAll('.country-panel');
   function selectCountryTab(target) {
@@ -142,34 +232,67 @@
     });
   }
 
-  /* ---- Interactive Global Network Hero Canvas ---- */
+  /* ---- Interactive 3D Rotating Earth Globe (#heroCanvas) ---- */
   var canvas = document.getElementById('heroCanvas');
-  var heroSection = canvas ? canvas.closest('.hero') : null;
   var hubTooltip = document.getElementById('heroHubTooltip');
 
   if (canvas && canvas.getContext) {
     var ctx = canvas.getContext('2d');
     var hubs = [
-      { label: 'USA · New York', tab: 'usa', focus: 'US LLC, Technical SEO & B2B Leads', x: 0.18, y: 0.34 },
-      { label: 'UK · London', tab: 'uk', focus: 'UK Ltd, en-GB SEO & Offshore Teams', x: 0.42, y: 0.24 },
-      { label: 'Germany · Berlin', tab: 'eu', focus: 'EU Export, Placements & DACH Leads', x: 0.50, y: 0.28 },
-      { label: 'Sweden · Stockholm', tab: 'eu', focus: 'Nordic Buyer Matching & Apparel Trade', x: 0.53, y: 0.17 },
-      { label: 'UAE · Dubai', tab: 'uae', focus: 'Freezone Setup, Placements & Local SEO', x: 0.62, y: 0.46 },
-      { label: 'India · Tiruppur HQ', tab: 'in', focus: 'Pvt Ltd/GST/IEC, Staffing & Export Hub', x: 0.72, y: 0.55, primary: true },
-      { label: 'Singapore', tab: 'sg', focus: 'APAC Setup, Trade & Regional SEO', x: 0.82, y: 0.63 },
-      { label: 'Australia · Sydney', tab: 'au', focus: 'AU SEO, Remote Ops & Sourcing', x: 0.90, y: 0.79 }
+      { label: 'USA · New York', tab: 'usa', focus: 'US LLC, Technical SEO & B2B Leads', lat: 40.7, lon: -74.0 },
+      { label: 'UK · London', tab: 'uk', focus: 'UK Ltd, en-GB SEO & Offshore Teams', lat: 51.5, lon: -0.1 },
+      { label: 'Germany · Berlin', tab: 'eu', focus: 'EU Export, Placements & DACH Leads', lat: 52.5, lon: 13.4 },
+      { label: 'Sweden · Stockholm', tab: 'eu', focus: 'Nordic Buyer Matching & Apparel Trade', lat: 59.3, lon: 18.1 },
+      { label: 'UAE · Dubai', tab: 'uae', focus: 'Freezone Setup, Placements & Local SEO', lat: 25.2, lon: 55.3 },
+      { label: 'India · Tiruppur HQ', tab: 'in', focus: 'Pvt Ltd/GST/IEC, Staffing & Export Hub', lat: 11.1, lon: 77.3, primary: true },
+      { label: 'Singapore', tab: 'sg', focus: 'APAC Setup, Trade & Regional SEO', lat: 1.3, lon: 103.8 },
+      { label: 'Australia · Sydney', tab: 'au', focus: 'AU SEO, Remote Ops & Sourcing', lat: -33.9, lon: 151.2 }
     ];
-    var routes = [
-      [5, 4], [5, 1], [5, 0], [5, 2], [5, 3], [5, 6], [5, 7],
-      [4, 1], [1, 0], [6, 7]
-    ];
-    var pulses = routes.map(function (r, idx) {
-      return { from: hubs[r[0]], to: hubs[r[1]], t: (idx * 0.17) % 1, speed: 0.0028 + (idx % 3) * 0.0008 };
+
+    function latLonToVec(latDeg, lonDeg) {
+      var lat = (latDeg * Math.PI) / 180;
+      var lon = (lonDeg * Math.PI) / 180;
+      return [
+        Math.cos(lat) * Math.sin(lon),
+        -Math.sin(lat),
+        Math.cos(lat) * Math.cos(lon)
+      ];
+    }
+
+    hubs.forEach(function (h) {
+      h.vec = latLonToVec(h.lat, h.lon);
     });
 
-    var cw = 0, ch = 0, dpr = 1, rafId = null, heroInView = true, hoveredHubIdx = -1;
+    // Fibonacci sphere surface dots (~240 dots)
+    var sphereDots = [];
+    var totalDots = 240;
+    var goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    for (var i = 0; i < totalDots; i++) {
+      var y = 1 - (i / (totalDots - 1)) * 2;
+      var rAtY = Math.sqrt(Math.max(0, 1 - y * y));
+      var theta = goldenAngle * i;
+      sphereDots.push([Math.cos(theta) * rAtY, y, Math.sin(theta) * rAtY]);
+    }
 
-    function resizeCanvas() {
+    // Geodesic 3D arcs from Tiruppur HQ (index 5) to all international hubs + Dubai<->London, London<->NYC
+    var arcLinks = [[5, 4], [5, 1], [5, 0], [5, 2], [5, 3], [5, 6], [5, 7], [4, 1], [1, 0]];
+    var arcPackets = arcLinks.map(function (pair, idx) {
+      return { from: pair[0], to: pair[1], t: (idx * 0.14) % 1, speed: 0.0055 + (idx % 3) * 0.0014 };
+    });
+
+    var cw = 0, ch = 0, dpr = 1, rafId = null, globeInView = true;
+    // Start facing India/UAE/Europe corridor
+    var rotY = -1.05;
+    var rotX = 0.24;
+    var velY = 0.0032;
+    var velX = 0;
+    var dragging = false;
+    var dragDistance = 0;
+    var lastPx = 0, lastPy = 0;
+    var hoveredHubIdx = -1;
+    var projectedHubs = [];
+
+    function resizeGlobe() {
       var rect = canvas.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       cw = rect.width;
@@ -179,135 +302,264 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function drawNetwork(animate) {
+    function rotateVec(v, rx, ry) {
+      var cosY = Math.cos(ry), sinY = Math.sin(ry);
+      var x1 = v[0] * cosY - v[2] * sinY;
+      var z1 = v[0] * sinY + v[2] * cosY;
+      var cosX = Math.cos(rx), sinX = Math.sin(rx);
+      var y2 = v[1] * cosX - z1 * sinX;
+      var z2 = v[1] * sinX + z1 * cosX;
+      return [x1, y2, z2];
+    }
+
+    function project3D(v, cx, cy, radius) {
+      var fov = 3.2;
+      var scale = fov / (fov - v[2]);
+      return {
+        x: cx + v[0] * radius * scale,
+        y: cy + v[1] * radius * scale,
+        z: v[2],
+        s: scale
+      };
+    }
+
+    function slerpPoint(a, b, t, lift) {
+      var x = a[0] * (1 - t) + b[0] * t;
+      var y = a[1] * (1 - t) + b[1] * t;
+      var z = a[2] * (1 - t) + b[2] * t;
+      var len = Math.sqrt(x * x + y * y + z * z) || 1;
+      var arcH = 1 + Math.sin(Math.PI * t) * lift;
+      return [(x / len) * arcH, (y / len) * arcH, (z / len) * arcH];
+    }
+
+    function drawGlobe(animate) {
       if (!cw || !ch) return;
       ctx.clearRect(0, 0, cw, ch);
 
-      routes.forEach(function (r) {
-        var a = hubs[r[0]], b = hubs[r[1]];
-        var isLit = hoveredHubIdx === r[0] || hoveredHubIdx === r[1];
-        var ax = a.x * cw, ay = a.y * ch;
-        var bx = b.x * cw, by = b.y * ch;
-        var mx = (ax + bx) / 2;
-        var my = Math.min(ay, by) - Math.abs(bx - ax) * 0.14;
+      var cx = cw * 0.5;
+      var cy = ch * 0.5;
+      var radius = Math.min(cw, ch) * 0.34;
 
+      // Ambient 3D atmosphere halo
+      var halo = ctx.createRadialGradient(cx, cy, radius * 0.3, cx, cy, radius * 1.45);
+      halo.addColorStop(0, 'rgba(56, 189, 248, 0.16)');
+      halo.addColorStop(0.6, 'rgba(129, 140, 248, 0.08)');
+      halo.addColorStop(1, 'rgba(3, 6, 18, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Core sphere rim
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Outer 3D orbital rings
+      [0.35, -0.48].forEach(function (tilt, idx) {
         ctx.beginPath();
-        ctx.moveTo(ax, ay);
-        ctx.quadraticCurveTo(mx, my, bx, by);
-        ctx.strokeStyle = isLit ? 'rgba(212, 92, 67, 0.55)' : 'rgba(223, 178, 76, 0.15)';
-        ctx.lineWidth = isLit ? 1.8 : 1;
+        for (var a = 0; a <= 64; a++) {
+          var ang = (a / 64) * Math.PI * 2;
+          var ov = [Math.cos(ang) * 1.24, Math.sin(ang) * 0.28 * (idx ? -1 : 1), Math.sin(ang) * 1.24];
+          var rv = rotateVec(ov, rotX + tilt, rotY * 0.5);
+          var p = project3D(rv, cx, cy, radius);
+          if (a === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.strokeStyle = idx === 0 ? 'rgba(56, 189, 248, 0.16)' : 'rgba(167, 139, 250, 0.14)';
+        ctx.lineWidth = 1;
         ctx.stroke();
       });
 
-      if (animate) {
-        pulses.forEach(function (p) {
-          p.t = (p.t + p.speed) % 1;
-          var ax = p.from.x * cw, ay = p.from.y * ch;
-          var bx = p.to.x * cw, by = p.to.y * ch;
-          var mx = (ax + bx) / 2;
-          var my = Math.min(ay, by) - Math.abs(bx - ax) * 0.14;
-          var u = 1 - p.t;
-          var px = u * u * ax + 2 * u * p.t * mx + p.t * p.t * bx;
-          var py = u * u * ay + 2 * u * p.t * my + p.t * p.t * by;
-
-          ctx.beginPath();
-          ctx.arc(px, py, 2.5, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(212, 92, 67, 0.85)';
-          ctx.fill();
-        });
+      // Surface Fibonacci dots
+      for (var i = 0; i < sphereDots.length; i++) {
+        var rv = rotateVec(sphereDots[i], rotX, rotY);
+        var p = project3D(rv, cx, cy, radius);
+        var alpha = rv[2] > 0 ? 0.18 + rv[2] * 0.55 : 0.07;
+        ctx.fillStyle = 'rgba(125, 211, 252, ' + alpha.toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rv[2] > 0 ? 1.5 * p.s : 1.0, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      hubs.forEach(function (h, idx) {
-        var hx = h.x * cw, hy = h.y * ch;
-        var isHovered = idx === hoveredHubIdx;
+      // 3D Geodesic arcs + traveling light packets
+      arcLinks.forEach(function (pair, idx) {
+        var va = hubs[pair[0]].vec;
+        var vb = hubs[pair[1]].vec;
+        var isLit = hoveredHubIdx === pair[0] || hoveredHubIdx === pair[1];
         ctx.beginPath();
-        ctx.arc(hx, hy, isHovered ? 7 : h.primary ? 5 : 3.2, 0, Math.PI * 2);
-        ctx.fillStyle = isHovered || h.primary ? '#d45c43' : '#dfb24c';
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(hx, hy, isHovered ? 18 : h.primary ? 12 : 8, 0, Math.PI * 2);
-        ctx.strokeStyle = isHovered ? 'rgba(212, 92, 67, 0.7)' : h.primary ? 'rgba(212, 92, 67, 0.35)' : 'rgba(223, 178, 76, 0.22)';
-        ctx.lineWidth = isHovered ? 1.5 : 1;
+        for (var s = 0; s <= 24; s++) {
+          var sp = slerpPoint(va, vb, s / 24, 0.24);
+          var rsv = rotateVec(sp, rotX, rotY);
+          var ps = project3D(rsv, cx, cy, radius);
+          if (s === 0) ctx.moveTo(ps.x, ps.y);
+          else ctx.lineTo(ps.x, ps.y);
+        }
+        ctx.strokeStyle = isLit ? 'rgba(56, 189, 248, 0.78)' : 'rgba(129, 140, 248, 0.34)';
+        ctx.lineWidth = isLit ? 2 : 1.15;
         ctx.stroke();
 
-        if (cw >= 720) {
-          ctx.font = (isHovered ? '500 11px' : '10px') + ' "Space Grotesk", sans-serif';
-          ctx.fillStyle = isHovered ? 'rgba(242, 237, 226, 0.9)' : 'rgba(242, 237, 226, 0.44)';
-          ctx.fillText(h.label, hx + 11, hy + 3);
-        }
-      });
-    }
-
-    if (heroSection && hubTooltip) {
-      heroSection.addEventListener('mousemove', function (e) {
-        var rect = canvas.getBoundingClientRect();
-        var mx = e.clientX - rect.left;
-        var my = e.clientY - rect.top;
-        var found = -1;
-        for (var i = 0; i < hubs.length; i++) {
-          var dx = mx - hubs[i].x * cw;
-          var dy = my - hubs[i].y * ch;
-          if (Math.sqrt(dx * dx + dy * dy) < 28) {
-            found = i;
-            break;
+        if (animate) {
+          var pkt = arcPackets[idx];
+          pkt.t = (pkt.t + pkt.speed) % 1;
+          var pp = slerpPoint(va, vb, pkt.t, 0.24);
+          var rpv = rotateVec(pp, rotX, rotY);
+          if (rpv[2] > -0.25) {
+            var p2d = project3D(rpv, cx, cy, radius);
+            ctx.beginPath();
+            ctx.arc(p2d.x, p2d.y, 2.8 * p2d.s, 0, Math.PI * 2);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fill();
           }
         }
-        hoveredHubIdx = found;
-        if (found !== -1 && !e.target.closest('a, button')) {
-          var hub = hubs[found];
-          hubTooltip.innerHTML = '<strong>' + hub.label + '</strong><span>' + hub.focus + '</span>';
-          hubTooltip.style.left = Math.min(cw - 110, Math.max(110, hub.x * cw)) + 'px';
-          hubTooltip.style.top = Math.max(85, hub.y * ch - 12) + 'px';
+      });
+
+      // Project & sort hubs back-to-front
+      projectedHubs = hubs.map(function (h, idx) {
+        var rv = rotateVec(h.vec, rotX, rotY);
+        var p = project3D(rv, cx, cy, radius);
+        return { idx: idx, hub: h, x: p.x, y: p.y, z: rv[2], s: p.s };
+      });
+      var sorted = projectedHubs.slice().sort(function (a, b) { return a.z - b.z; });
+
+      sorted.forEach(function (item) {
+        var front = item.z > -0.15;
+        var isHov = item.idx === hoveredHubIdx;
+        var h = item.hub;
+        var dotR = (isHov ? 6.5 : h.primary ? 5.2 : 3.6) * (front ? item.s : 0.85);
+
+        ctx.globalAlpha = front ? 1 : 0.25;
+        ctx.beginPath();
+        ctx.arc(item.x, item.y, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = h.primary ? '#2dd4bf' : isHov ? '#a78bfa' : '#38bdf8';
+        ctx.fill();
+
+        if (front) {
+          ctx.beginPath();
+          ctx.arc(item.x, item.y, dotR * 2.3, 0, Math.PI * 2);
+          ctx.strokeStyle = h.primary ? 'rgba(45, 212, 191, 0.48)' : 'rgba(56, 189, 248, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.font = (isHov || h.primary ? '500 11px' : '400 10px') + ' "Space Grotesk", sans-serif';
+          ctx.fillStyle = isHov ? '#ffffff' : 'rgba(240, 246, 255, 0.85)';
+          ctx.fillText(h.label, item.x + 10, item.y + 3);
+        }
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    // Pointer Drag-to-Spin + Hover Hub Tooltip + Click-to-Jump
+    canvas.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      dragDistance = 0;
+      lastPx = e.clientX;
+      lastPy = e.clientY;
+      velY = 0;
+      velX = 0;
+      if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', function (e) {
+      var rect = canvas.getBoundingClientRect();
+      var mx = e.clientX - rect.left;
+      var my = e.clientY - rect.top;
+
+      if (dragging) {
+        var dx = e.clientX - lastPx;
+        var dy = e.clientY - lastPy;
+        dragDistance += Math.abs(dx) + Math.abs(dy);
+        rotY += dx * 0.0075;
+        rotX = Math.max(-1.05, Math.min(1.05, rotX + dy * 0.0065));
+        velY = dx * 0.004;
+        velX = dy * 0.003;
+        lastPx = e.clientX;
+        lastPy = e.clientY;
+        if (reduced) drawGlobe(false);
+        return;
+      }
+
+      var found = -1;
+      for (var i = 0; i < projectedHubs.length; i++) {
+        var item = projectedHubs[i];
+        if (item.z < -0.15) continue;
+        var dist = Math.hypot(mx - item.x, my - item.y);
+        if (dist < 24) {
+          found = item.idx;
+          break;
+        }
+      }
+      hoveredHubIdx = found;
+      if (hubTooltip) {
+        if (found !== -1) {
+          var h = hubs[found];
+          var pItem = projectedHubs.find(function (x) { return x.idx === found; });
+          hubTooltip.innerHTML = '<strong>' + h.label + '</strong><span>' + h.focus + '</span>';
+          hubTooltip.style.left = Math.min(cw - 110, Math.max(110, pItem.x)) + 'px';
+          hubTooltip.style.top = Math.max(70, pItem.y - 14) + 'px';
           hubTooltip.classList.add('show');
-          heroSection.style.cursor = 'pointer';
+          canvas.style.cursor = 'pointer';
         } else {
           hubTooltip.classList.remove('show');
-          heroSection.style.cursor = '';
+          canvas.style.cursor = 'grab';
         }
-        if (reduced) drawNetwork(false);
-      });
-      heroSection.addEventListener('mouseleave', function () {
-        hoveredHubIdx = -1;
-        hubTooltip.classList.remove('show');
-        heroSection.style.cursor = '';
-      });
-      heroSection.addEventListener('click', function (e) {
-        if (hoveredHubIdx !== -1 && !e.target.closest('a, button')) {
-          var targetTab = hubs[hoveredHubIdx].tab;
-          selectCountryTab(targetTab);
-          var mktSec = document.getElementById('markets');
-          if (mktSec) mktSec.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-        }
-      });
-    }
-
-    function frame() {
-      if (heroInView && !document.hidden) {
-        drawNetwork(true);
-        rafId = requestAnimationFrame(frame);
-      } else {
-        rafId = null;
       }
+      if (reduced) drawGlobe(false);
+    });
+
+    canvas.addEventListener('pointerup', function () {
+      if (dragging && dragDistance < 6 && hoveredHubIdx !== -1) {
+        selectCountryTab(hubs[hoveredHubIdx].tab);
+        var mktSec = document.getElementById('markets');
+        if (mktSec) mktSec.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      }
+      dragging = false;
+      if (velY === 0) velY = 0.0028;
+    });
+
+    canvas.addEventListener('pointerleave', function () {
+      dragging = false;
+      hoveredHubIdx = -1;
+      if (hubTooltip) hubTooltip.classList.remove('show');
+    });
+
+    function globeFrame() {
+      if (!globeInView || document.hidden) {
+        rafId = null;
+        return;
+      }
+      if (!dragging) {
+        if (hoveredHubIdx === -1) {
+          rotY += velY;
+          rotX = Math.max(-1.05, Math.min(1.05, rotX + velX));
+        }
+        // Gently ease inertia back to steady orbit
+        velY += (0.0028 - velY) * 0.03;
+        velX *= 0.92;
+      }
+      drawGlobe(true);
+      rafId = requestAnimationFrame(globeFrame);
     }
 
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    resizeGlobe();
+    window.addEventListener('resize', resizeGlobe);
 
     if (reduced) {
-      drawNetwork(false);
+      drawGlobe(false);
     } else {
       if ('IntersectionObserver' in window) {
-        var cIO = new IntersectionObserver(function (entries) {
-          heroInView = entries[0].isIntersecting;
-          if (heroInView && !rafId) frame();
+        var gIO = new IntersectionObserver(function (entries) {
+          globeInView = entries[0].isIntersecting;
+          if (globeInView && !rafId) globeFrame();
         }, { threshold: 0.05 });
-        cIO.observe(canvas);
+        gIO.observe(canvas);
       }
       document.addEventListener('visibilitychange', function () {
-        if (!document.hidden && heroInView && !rafId) frame();
+        if (!document.hidden && globeInView && !rafId) globeFrame();
       });
-      frame();
+      globeFrame();
     }
   }
 
@@ -327,7 +579,7 @@
       },
       '2': {
         title: 'Stage 02 — Brand Positioning, Animated Web & Offer Architecture',
-        desc: 'Before spending a dollar on traffic or outreach, your digital presence must win instant international buyer trust. We build fast, SEO-architected, professionally animated websites and commercial sales decks.',
+        desc: 'Before spending a dollar on traffic or outreach, your digital presence must win instant international buyer trust. We build fast, SEO-architected, 3D-animated websites and commercial sales decks.',
         tags: ['International Web Architecture', 'Core Web Vitals & Schema', 'Offer & Pricing Positioning', 'Sales Collateral'],
         meta: 'Timeline: 2–4 weeks',
         points: ['Conversion-focused design for US, UK, EU & GCC buyers', 'Multi-region structured data & clean URL taxonomy', 'Available standalone or inside Launch & Scale Packages'],
@@ -446,11 +698,8 @@
     wizardShell.querySelectorAll('[data-wnext]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var next = parseInt(btn.getAttribute('data-wnext'), 10);
-        if (next === 5) {
-          generateLiveRoadmap();
-        } else {
-          showWizardStep(next);
-        }
+        if (next === 5) generateLiveRoadmap();
+        else showWizardStep(next);
       });
     });
 
@@ -464,7 +713,7 @@
       if (!blueprintBox) return;
       showWizardStep(5);
       blueprintBox.style.display = 'block';
-      blueprintBox.innerHTML = '<div style="padding:20px;color:var(--gold);">Generating your tailored multi-country roadmap &amp; pricing estimate&hellip;</div>';
+      blueprintBox.innerHTML = '<div style="padding:20px;color:var(--accent);">Generating your tailored multi-country roadmap &amp; pricing estimate&hellip;</div>';
 
       var payload = {
         stage: wState.stage,
@@ -510,7 +759,7 @@
               savingsHtml +
               '<span class="chip">Est. Launch: ~' + bp.estimatedWeeks + ' weeks</span>' +
             '</div>' +
-            '<h3 style="font-family:var(--serif);font-size:32px;font-weight:400;margin-bottom:6px;">' + bp.recommendedModel + '</h3>' +
+            '<h3 style="font-family:var(--serif);font-size:30px;font-weight:500;margin-bottom:6px;">' + bp.recommendedModel + '</h3>' +
             '<p style="color:var(--ink-dim);font-size:14.5px;">Corridors: <strong style="color:var(--ink)">' + bp.countries.join(' · ') + '</strong> &mdash; Services: ' + bp.services.join(', ') + '</p>' +
           '</div>' +
           '<div class="blueprint-price">' +
@@ -707,7 +956,7 @@
       .then(function (data) {
         if (deskStatusText) {
           deskStatusText.innerHTML =
-            '<span class="live-dot" style="background:' + (data.isDeskOpen ? 'var(--live)' : 'var(--gold)') + '"></span>' +
+            '<span class="live-dot" style="background:' + (data.isDeskOpen ? 'var(--live)' : 'var(--accent)') + '"></span>' +
             (data.isDeskOpen ? 'Tiruppur Desk Online Now' : 'Async Intake Open · Next Live Shift 09:00 IST') +
             ' (' + data.hqTimeIst + ')';
         }
