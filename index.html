@@ -155,6 +155,7 @@
 
     <nav class="desktop-nav" aria-label="Primary navigation">
       <a href="#lifecycle" class="nav-link">Lifecycle</a>
+      <a href="#diagnostic" class="nav-link">Planner</a>
       <div class="nav-dropdown" id="servicesDropdown">
         <button type="button" class="nav-link" id="servicesDropdownBtn" aria-expanded="false" aria-controls="servicesDropdownPanel">
           Services <span class="dropdown-caret" aria-hidden="true"></span>
@@ -192,6 +193,7 @@
     <div class="mobile-nav-title">Overview</div>
     <div class="mobile-nav-links">
       <a href="#lifecycle">Registration to Sales Lifecycle</a>
+      <a href="#diagnostic">Interactive Growth Planner</a>
       <a href="#packages">All-in-One Packages &amp; Builder</a>
       <a href="#markets">International Countries Served</a>
       <a href="#contact">Start an International Project</a>
@@ -221,6 +223,7 @@
 <section class="hero" aria-label="International Full-Lifecycle Growth Agency">
   <div class="hero-glow" aria-hidden="true"></div>
   <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="hero-hub-tooltip" id="heroHubTooltip" aria-hidden="true"></div>
   <div class="container hero-inner">
     <div class="live-pill">
       <span class="live-dot" aria-hidden="true"></span>
@@ -236,9 +239,9 @@
     </p>
 
     <div class="hero-actions">
-      <a href="#packages" class="btn btn-primary">Explore Packages &amp; Builder &rarr;</a>
-      <a href="#services" class="btn btn-outline">Browse 10 Standalone Services</a>
-      <a href="#contact" class="btn btn-outline">Get Custom Proposal</a>
+      <a href="#diagnostic" class="btn btn-primary">Launch Interactive Growth Planner &rarr;</a>
+      <button type="button" class="btn btn-outline" data-open-concierge>Chat Live with Agency Concierge</button>
+      <a href="#services" class="btn btn-outline">Browse 10 Services</a>
     </div>
 
     <div class="hero-stats" data-reveal>
@@ -352,6 +355,140 @@
         </ul>
         <a class="btn btn-primary btn-sm" href="/services/business-registration">Explore Registration Services &rarr;</a>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE GROWTH DIAGNOSTIC & LIVE ROADMAP GENERATOR -->
+<section class="section section-alt" id="diagnostic">
+  <div class="container">
+    <div class="section-kicker" data-reveal>
+      <span class="kicker-num">Interactive Growth Planner</span>
+      <span class="kicker-line"></span>
+      <span class="kicker-tag">Live Server Roadmap &amp; Multi-Currency Estimate</span>
+    </div>
+
+    <div class="section-head" data-reveal>
+      <h2 class="section-title">Build your live <em>international roadmap</em> in 30 seconds.</h2>
+      <p class="section-desc">Answer 4 quick prompts to generate a phased launch timeline, bundle savings, and indicative budget in your preferred currency.</p>
+    </div>
+
+    <div class="wizard-shell" id="wizardShell" data-reveal>
+      <div class="wizard-topbar">
+        <div class="wizard-steps" role="tablist" aria-label="Diagnostic Steps">
+          <button type="button" class="w-step-pill active" data-wstep="1">1. Business Stage</button>
+          <button type="button" class="w-step-pill" data-wstep="2">2. Target Countries</button>
+          <button type="button" class="w-step-pill" data-wstep="3">3. Services Needed</button>
+          <button type="button" class="w-step-pill" data-wstep="4">4. Timeline</button>
+        </div>
+
+        <div class="currency-bar" role="group" aria-label="Select Estimate Currency">
+          <small>Currency</small>
+          <button type="button" class="curr-btn active" data-curr="USD">USD</button>
+          <button type="button" class="curr-btn" data-curr="GBP">GBP</button>
+          <button type="button" class="curr-btn" data-curr="EUR">EUR</button>
+          <button type="button" class="curr-btn" data-curr="AED">AED</button>
+          <button type="button" class="curr-btn" data-curr="SGD">SGD</button>
+          <button type="button" class="curr-btn" data-curr="AUD">AUD</button>
+          <button type="button" class="curr-btn" data-curr="INR">INR</button>
+        </div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="wizard-pane active" data-pane="1">
+        <h3 class="wizard-question">Where is your business right now?</h3>
+        <p class="wizard-hint">Select one stage so we sequence registration, people, SEO, and sales in the right order.</p>
+        <div class="wizard-options">
+          <button type="button" class="w-option" data-single="stage" data-val="New Venture (Pre-Registration)">
+            <strong>New Venture (Pre-Registration)</strong>
+            <span>Starting from zero — need company incorporation, brand, web &amp; initial sales setup.</span>
+          </button>
+          <button type="button" class="w-option selected" data-single="stage" data-val="Expanding Internationally">
+            <strong>Established &amp; Expanding Abroad</strong>
+            <span>Already operating — entering UAE, UK, USA, Europe, Singapore, or Australia.</span>
+          </button>
+          <button type="button" class="w-option" data-single="stage" data-val="Scaling Revenue & SEO">
+            <strong>Scaling Online Demand &amp; B2B Sales</strong>
+            <span>Registered &amp; live — need International SEO, lead generation &amp; stronger conversion.</span>
+          </button>
+          <button type="button" class="w-option" data-single="stage" data-val="Hiring & Operational Scale">
+            <strong>Hiring Manpower &amp; Overseas Placements</strong>
+            <span>Need vetted domestic teams, remote offshore pods, or international staff placement.</span>
+          </button>
+        </div>
+        <div class="wizard-nav">
+          <span style="font-size:13px;color:var(--ink-faint);">Step 1 of 4</span>
+          <button type="button" class="btn btn-primary btn-sm" data-wnext="2">Next: Choose Target Countries &rarr;</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="wizard-pane" data-pane="2">
+        <h3 class="wizard-question">Which country corridors are you targeting?</h3>
+        <p class="wizard-hint">Select one or more target markets for registration, SEO, staffing, or B2B sales.</p>
+        <div class="wizard-options cols-3">
+          <button type="button" class="w-option selected" data-multi="countries" data-val="UAE & GCC (Dubai / Saudi / Qatar)"><strong>UAE &amp; GCC</strong><span>Dubai, Abu Dhabi, Riyadh, Doha</span></button>
+          <button type="button" class="w-option" data-multi="countries" data-val="United Kingdom"><strong>United Kingdom</strong><span>London, Manchester &amp; nationwide</span></button>
+          <button type="button" class="w-option" data-multi="countries" data-val="United States"><strong>United States</strong><span>US LLC, SEO, B2B &amp; offshore ops</span></button>
+          <button type="button" class="w-option" data-multi="countries" data-val="Europe & Scandinavia (DE / NL / SE / NO)"><strong>Europe &amp; Nordics</strong><span>Germany, Netherlands, Sweden, Norway</span></button>
+          <button type="button" class="w-option" data-multi="countries" data-val="Singapore & Southeast Asia"><strong>Singapore &amp; APAC</strong><span>Singapore, Malaysia &amp; ASEAN</span></button>
+          <button type="button" class="w-option" data-multi="countries" data-val="Australia"><strong>Australia</strong><span>Sydney, Melbourne &amp; sourcing</span></button>
+          <button type="button" class="w-option" data-multi="countries" data-val="India (Tiruppur / Pan-India)"><strong>India (HQ &amp; Pan-India)</strong><span>Registration, factory &amp; corporate growth</span></button>
+        </div>
+        <div class="wizard-nav">
+          <button type="button" class="btn btn-outline btn-sm" data-wprev="1">&larr; Back</button>
+          <button type="button" class="btn btn-primary btn-sm" data-wnext="3">Next: Pick Services &rarr;</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="wizard-pane" data-pane="3">
+        <h3 class="wizard-question">Select standalone services or build a package</h3>
+        <p class="wizard-hint">Pick 1 service for a standalone scope, 2–3 for 12% bundle savings, or 4+ for 20% full-lifecycle savings.</p>
+        <div class="wizard-options cols-3">
+          <button type="button" class="w-option selected" data-multi="services" data-val="Business Registration & Compliance"><strong>01. Business Registration</strong><span>Pvt Ltd, GST, IEC, Freezone, UK/US</span></button>
+          <button type="button" class="w-option selected" data-multi="services" data-val="International SEO & Digital Growth"><strong>02. International SEO &amp; Web</strong><span>Technical SEO, hreflang &amp; animated site</span></button>
+          <button type="button" class="w-option" data-multi="services" data-val="Manpower & Staffing Solutions"><strong>03. Manpower &amp; Staffing</strong><span>India bulk &amp; dedicated offshore teams</span></button>
+          <button type="button" class="w-option" data-multi="services" data-val="Domestic & Overseas Placement Services"><strong>04. Placement Services</strong><span>Permanent GCC, UK, EU &amp; India hires</span></button>
+          <button type="button" class="w-option" data-multi="services" data-val="Brand & Sales Growth"><strong>05. Brand &amp; Sales Growth</strong><span>Positioning, pitch decks &amp; funnels</span></button>
+          <button type="button" class="w-option" data-multi="services" data-val="International B2B Lead Generation"><strong>06. B2B Lead Generation</strong><span>Verified prospects &amp; outbound outreach</span></button>
+          <button type="button" class="w-option" data-multi="services" data-val="Export & International Trade"><strong>07. Export &amp; Trade</strong><span>Market entry &amp; factory sourcing</span></button>
+          <button type="button" class="w-option" data-multi="services" data-val="Business Strategy & Market Entry"><strong>08. Business Strategy</strong><span>Pricing &amp; 12–24 month roadmaps</span></button>
+          <button type="button" class="w-option" data-multi="services" data-val="Operations & Supply Chain Management"><strong>09. Operations Management</strong><span>SOPs, vendors &amp; dispatch</span></button>
+          <button type="button" class="w-option" data-multi="services" data-val="Data & AI-Ready Operations"><strong>10. Data &amp; AI Ops</strong><span>Research, CRM cleaning &amp; annotation</span></button>
+        </div>
+        <div class="wizard-nav">
+          <button type="button" class="btn btn-outline btn-sm" data-wprev="2">&larr; Back</button>
+          <button type="button" class="btn btn-primary btn-sm" data-wnext="4">Next: Launch Urgency &rarr;</button>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="wizard-pane" data-pane="4">
+        <h3 class="wizard-question">How quickly do you want to launch?</h3>
+        <p class="wizard-hint">We calibrate onboarding velocity and parallel execution tracks to your target launch window.</p>
+        <div class="wizard-options cols-3">
+          <button type="button" class="w-option" data-single="urgency" data-val="Immediate (This Week)">
+            <strong>Immediate Sprint</strong>
+            <span>Kick off within 48 hours with priority execution.</span>
+          </button>
+          <button type="button" class="w-option selected" data-single="urgency" data-val="Within 30 days">
+            <strong>Standard (Within 30 Days)</strong>
+            <span>Structured rollout across registration, web/SEO &amp; pipeline.</span>
+          </button>
+          <button type="button" class="w-option" data-single="urgency" data-val="Next Quarter Planning">
+            <strong>Next Quarter Roadmap</strong>
+            <span>Phased international expansion &amp; hiring plan.</span>
+          </button>
+        </div>
+        <div class="wizard-nav">
+          <button type="button" class="btn btn-outline btn-sm" data-wprev="3">&larr; Back</button>
+          <button type="button" class="btn btn-primary" data-wnext="5">Generate My Live Blueprint &rarr;</button>
+        </div>
+      </div>
+
+      <!-- LIVE BLUEPRINT RESULT -->
+      <div class="blueprint-card" id="blueprintResult" style="display:none;" aria-live="polite"></div>
     </div>
   </div>
 </section>
@@ -968,65 +1105,82 @@
         </div>
       </div>
 
-      <form class="contact-form" id="contactForm" data-reveal>
-        <div class="form-notice" id="formNotice" role="status"></div>
-
-        <div class="form-row">
-          <div class="field">
-            <label for="cf-name">Your Name</label>
-            <input type="text" id="cf-name" name="name" placeholder="e.g. Sarah Jenkins" autocomplete="name" required>
-          </div>
-          <div class="field">
-            <label for="cf-email">Work Email</label>
-            <input type="email" id="cf-email" name="email" placeholder="sarah@company.com" autocomplete="email" required>
-          </div>
+      <div class="contact-form-wrap" data-reveal>
+        <div class="desk-status-bar">
+          <span class="desk-status-pill" id="deskStatusText">Checking live desk availability&hellip;</span>
+          <span id="deskTimezoneText">Local timezone</span>
         </div>
 
-        <div class="form-row">
-          <div class="field">
-            <label for="cf-company">Company / Brand (Optional)</label>
-            <input type="text" id="cf-company" name="company" placeholder="Company or New Venture">
-          </div>
-          <div class="field">
-            <label for="cf-country">Target Country / Corridor</label>
-            <select id="cf-country" name="country">
-              <option value="UAE & GCC (Dubai / Saudi / Qatar)">UAE &amp; GCC (Dubai / Saudi / Qatar)</option>
-              <option value="United Kingdom">United Kingdom</option>
-              <option value="United States">United States</option>
-              <option value="Europe & Scandinavia (DE / NL / SE / NO)">Europe &amp; Scandinavia (DE / NL / SE / NO)</option>
-              <option value="Singapore & Southeast Asia">Singapore &amp; Southeast Asia</option>
-              <option value="Australia">Australia</option>
-              <option value="India (Tiruppur / Pan-India)">India (Tiruppur / Pan-India)</option>
-              <option value="Multiple International Markets">Multiple International Markets</option>
-            </select>
-          </div>
-        </div>
+        <form class="contact-form" id="contactForm">
+          <div class="form-notice" id="formNotice" role="status"></div>
 
-        <div class="form-row">
-          <div class="field">
-            <label for="cf-engagement">Engagement Model</label>
-            <select id="cf-engagement" name="engagement">
-              <option value="All-in-One Package">All-in-One Package (Launch / Scale / Enterprise)</option>
-              <option value="Single Service (Standalone)">Single Service (Standalone)</option>
-              <option value="Custom Multi-Service Package">Custom Multi-Service Package</option>
-            </select>
+          <div class="slot-picker" aria-label="Optional live consultation time slot">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);">Optional: Reserve a 30-Min Consultation Slot (Shown in Your Local Time)</span>
+            </div>
+            <div class="slot-day-row" id="slotDayRow"></div>
+            <div class="slot-time-row" id="slotTimeRow"></div>
           </div>
-          <div class="field">
-            <label for="cf-services">Selected Service(s) / Package</label>
-            <input type="text" id="cf-services" name="services" placeholder="e.g. Registration + SEO + Placement">
+
+          <div class="form-row">
+            <div class="field">
+              <label for="cf-name">Your Name</label>
+              <input type="text" id="cf-name" name="name" placeholder="e.g. Sarah Jenkins" autocomplete="name" required>
+            </div>
+            <div class="field">
+              <label for="cf-email">Work Email</label>
+              <input type="email" id="cf-email" name="email" placeholder="sarah@company.com" autocomplete="email" required>
+            </div>
           </div>
-        </div>
 
-        <div class="field">
-          <label for="cf-message">Project Brief &amp; Goals</label>
-          <textarea id="cf-message" name="message" placeholder="Tell us what you are building, target countries, headcount or SEO/sales goals, and your ideal timeline." required></textarea>
-        </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="cf-company">Company / Brand (Optional)</label>
+              <input type="text" id="cf-company" name="company" placeholder="Company or New Venture">
+            </div>
+            <div class="field">
+              <label for="cf-country">Target Country / Corridor</label>
+              <select id="cf-country" name="country">
+                <option value="UAE & GCC (Dubai / Saudi / Qatar)">UAE &amp; GCC (Dubai / Saudi / Qatar)</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="United States">United States</option>
+                <option value="Europe & Scandinavia (DE / NL / SE / NO)">Europe &amp; Scandinavia (DE / NL / SE / NO)</option>
+                <option value="Singapore & Southeast Asia">Singapore &amp; Southeast Asia</option>
+                <option value="Australia">Australia</option>
+                <option value="India (Tiruppur / Pan-India)">India (Tiruppur / Pan-India)</option>
+                <option value="Multiple International Markets">Multiple International Markets</option>
+              </select>
+            </div>
+          </div>
 
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Send Brief via WhatsApp &rarr;</button>
-          <button type="button" class="btn btn-outline" id="copyBriefBtn">Copy Formatted Brief</button>
-        </div>
-      </form>
+          <div class="form-row">
+            <div class="field">
+              <label for="cf-engagement">Engagement Model</label>
+              <select id="cf-engagement" name="engagement">
+                <option value="All-in-One Package">All-in-One Package (Launch / Scale / Enterprise)</option>
+                <option value="Single Service (Standalone)">Single Service (Standalone)</option>
+                <option value="Custom Multi-Service Package">Custom Multi-Service Package</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cf-services">Selected Service(s) / Package</label>
+              <input type="text" id="cf-services" name="services" placeholder="e.g. Registration + SEO + Placement">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cf-message">Project Brief &amp; Goals</label>
+            <textarea id="cf-message" name="message" placeholder="Tell us what you are building, target countries, headcount or SEO/sales goals, and your ideal timeline." required></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="cfSubmitBtn">Submit Brief &amp; Lock Slot &rarr;</button>
+            <button type="button" class="btn btn-outline" id="copyBriefBtn">Copy Formatted Brief</button>
+          </div>
+        </form>
+
+        <div class="confirm-card" id="inquiryConfirmCard" aria-live="polite"></div>
+      </div>
     </div>
   </div>
 </section>
