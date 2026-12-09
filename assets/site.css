@@ -2310,6 +2310,7 @@ footer.site-footer {
   padding-bottom: 48px;
   border-bottom: 1px solid var(--line);
 }
+.footer-col h3,
 .footer-col h4 {
   font-size: 11px;
   letter-spacing: 2.5px;

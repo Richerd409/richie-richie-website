@@ -1,0 +1,16 @@
+{
+  "name": "Richie&Richie Agency",
+  "short_name": "Richie&Richie",
+  "description": "International business growth agency \u2014 registration, SEO, staffing, placement, B2B lead generation, and export consulting.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#040711",
+  "theme_color": "#040711",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

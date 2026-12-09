@@ -3,6 +3,11 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "seo:sync": "node scripts/seo-automate.mjs sync",
+    "seo:audit": "node scripts/seo-automate.mjs audit",
+    "seo": "node scripts/seo-automate.mjs all"
+  },
   "dependencies": {
     "@vercel/functions": "^3.12.1"
   }
