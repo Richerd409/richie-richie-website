@@ -974,11 +974,13 @@
     window.addEventListener('pointerup', function () { dragging = false; });
     canvas.addEventListener('click', function (e) {
       var rect = canvas.getBoundingClientRect();
-      var x = e.clientX - rect.left;
-      var y = e.clientY - rect.top;
+      var scaleX = rect.width ? (size / rect.width) : 1;
+      var scaleY = rect.height ? (size / rect.height) : 1;
+      var x = (e.clientX - rect.left) * scaleX;
+      var y = (e.clientY - rect.top) * scaleY;
       for (var i = 0; i < screenHubs.length; i++) {
         var h = screenHubs[i];
-        if (Math.hypot(h.x - x, h.y - y) < 18) {
+        if (Math.hypot(h.x - x, h.y - y) < 20) {
           selectCountryTab(h.hub.id);
           break;
         }
@@ -1378,6 +1380,41 @@
       sendConciergeMessage(btn.getAttribute('data-quick-chat'));
     });
   });
+
+  /* ---- Mobile Widget Stack Pagination Dots ---- */
+  var widgetsRow = document.getElementById('widgetsRow');
+  var widgetDots = document.querySelectorAll('[data-widget-dot]');
+  if (widgetsRow && widgetDots.length) {
+    function syncWidgetDots() {
+      var cards = widgetsRow.querySelectorAll('.ios-widget');
+      if (!cards.length) return;
+      var center = widgetsRow.scrollLeft + widgetsRow.clientWidth / 2;
+      var bestIdx = 0;
+      var bestDist = Infinity;
+      cards.forEach(function (card, idx) {
+        var cardCenter = card.offsetLeft + card.offsetWidth / 2;
+        var dist = Math.abs(cardCenter - center);
+        if (dist < bestDist) { bestDist = dist; bestIdx = idx; }
+      });
+      widgetDots.forEach(function (dot, idx) {
+        dot.classList.toggle('active', idx === bestIdx);
+      });
+    }
+
+    widgetsRow.addEventListener('scroll', function () {
+      requestAnimationFrame(syncWidgetDots);
+    }, { passive: true });
+
+    widgetDots.forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        var idx = parseInt(dot.getAttribute('data-widget-dot'), 10);
+        var cards = widgetsRow.querySelectorAll('.ios-widget');
+        if (cards[idx]) {
+          cards[idx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+    });
+  }
 
   /* ---- Initial Session / Hash Routing ---- */
   function handleHash() {

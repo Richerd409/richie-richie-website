@@ -265,11 +265,12 @@ html[data-motion="reduced"] .wallpaper-orb {
   left: 0;
   right: 0;
   z-index: 600;
-  height: 48px;
-  padding: 8px 22px 0;
+  min-height: calc(48px + env(safe-area-inset-top, 0px));
+  padding: calc(8px + env(safe-area-inset-top, 0px)) max(22px, env(safe-area-inset-right, 0px)) 0 max(22px, env(safe-area-inset-left, 0px));
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  gap: 8px;
   pointer-events: none;
 }
 
@@ -415,16 +416,17 @@ html[data-motion="reduced"] .wallpaper-orb {
 
 .island-expanded {
   display: none;
-  width: 340px;
+  width: min(340px, calc(100vw - 44px));
   padding: 12px 4px 6px;
   text-align: left;
 }
 
 .dynamic-island.expanded {
   position: fixed;
-  top: 8px;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
   left: 50%;
   transform: translateX(-50%);
+  max-width: calc(100vw - 20px);
   border-radius: 30px;
   padding: 12px 18px 16px;
   z-index: 650;
@@ -488,10 +490,12 @@ html[data-motion="reduced"] .wallpaper-orb {
    ========================================================================== */
 .control-center {
   position: fixed;
-  top: 56px;
-  right: 18px;
+  top: calc(56px + env(safe-area-inset-top, 0px));
+  right: max(18px, env(safe-area-inset-right, 0px));
   z-index: 700;
-  width: min(350px, calc(100vw - 28px));
+  width: min(350px, calc(100vw - 24px));
+  max-height: calc(100dvh - 76px - env(safe-area-inset-top, 0px));
+  overflow-y: auto;
   padding: 16px;
   border-radius: 28px;
   background: var(--glass-bg-strong);
@@ -741,7 +745,9 @@ html[data-motion="reduced"] .wallpaper-orb {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 66px 20px 26px;
+  gap: 16px;
+  padding: calc(64px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+  overflow-y: auto;
   background: rgba(6, 10, 22, 0.26);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
@@ -968,10 +974,11 @@ html[data-theme="light"] .lock-screen {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: 58px 20px 18px;
+  justify-content: flex-start;
+  padding: calc(58px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(146px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
   overflow-y: auto;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
   transition: transform 0.42s var(--ease-ios), filter 0.35s ease, opacity 0.35s ease;
 }
 
@@ -1103,6 +1110,32 @@ body.app-open .home-screen {
 .lc-mini-step strong { font-weight: 600; }
 .lc-mini-step span { font-size: 11px; color: var(--ios-blue); font-weight: 600; }
 
+.widgets-dots {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin-top: -6px;
+}
+
+.widget-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: var(--ink-tertiary);
+  opacity: 0.45;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+}
+
+.widget-dot.active {
+  background: var(--ink);
+  opacity: 1;
+  transform: scale(1.2);
+}
+
 /* App Icon Grid */
 .app-grid {
   display: grid;
@@ -1117,7 +1150,8 @@ body.app-open .home-screen {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  width: 96px;
+  width: 100%;
+  max-width: 100px;
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -1127,7 +1161,8 @@ body.app-open .home-screen {
 .app-squircle {
   position: relative;
   width: 70px;
-  height: 70px;
+  height: auto;
+  aspect-ratio: 1 / 1;
   border-radius: 22.5%;
   display: grid;
   place-items: center;
@@ -1163,7 +1198,7 @@ body.app-open .home-screen {
 .app-badge {
   position: absolute;
   top: -4px;
-  right: 8px;
+  right: calc(50% - 38px);
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
@@ -1234,12 +1269,22 @@ html[data-theme="light"] .app-label {
 
 /* Spotlight Pill + Dock */
 .home-bottom-chrome {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding-top: 6px;
+  gap: 9px;
+  padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.home-bottom-chrome > * {
+  pointer-events: auto;
 }
 
 .spotlight-pill-btn {
@@ -1290,7 +1335,8 @@ html[data-theme="light"] .app-label {
 
 .dock-item .app-squircle {
   width: 56px;
-  height: 56px;
+  height: auto;
+  aspect-ratio: 1 / 1;
 }
 
 .dock-item .app-icon-svg {
@@ -1321,7 +1367,7 @@ html[data-theme="light"] .app-label {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 54px 18px 18px;
+  padding: calc(54px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.26s ease;
@@ -1385,6 +1431,10 @@ html[data-theme="light"] .app-label {
   font-weight: 700;
   letter-spacing: -0.01em;
   text-align: center;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .app-nav-action {
@@ -1411,7 +1461,7 @@ html[data-theme="light"] .app-label {
 }
 
 .app-home-footer {
-  padding: 9px 0 11px;
+  padding: 9px 0 calc(11px + env(safe-area-inset-bottom, 0px));
   display: flex;
   justify-content: center;
   background: var(--sheet-nav-bg);
@@ -2112,46 +2162,199 @@ html[data-theme="light"] .app-label {
 }
 
 /* ==========================================================================
-   Responsive Breakpoints (Mobile iPhone vs Desktop iPadOS)
+   Responsive Breakpoints (Tablets 4:3/3:4/10:7 & Phones 9:16/9:19.5/9:20)
    ========================================================================== */
+@media (max-width: 1080px) {
+  .home-stage {
+    width: min(860px, 100%);
+    gap: 16px;
+  }
+
+  .widgets-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .widgets-row > .ios-widget:first-child {
+    grid-column: span 2;
+    min-height: 146px;
+  }
+
+  .app-squircle {
+    width: clamp(58px, 7.6vw, 68px);
+  }
+
+  .app-badge {
+    right: calc(50% - 34px);
+  }
+
+  .ios-app-window {
+    width: min(94vw, 920px);
+    height: min(86dvh, 840px);
+    border-radius: 30px;
+  }
+}
+
 @media (max-width: 920px) {
-  .widgets-row { grid-template-columns: 1fr; }
   .markets-layout { grid-template-columns: 1fr; }
-  .wallet-grid { grid-template-columns: 1fr; }
-  .lifecycle-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .globe-card { max-width: 340px; width: 100%; margin: 0 auto; }
+  .wallet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lifecycle-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bp-timeline { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 680px) {
-  .ios-statusbar { padding: 8px 14px 0; }
-  .status-brand-chip { display: none; }
-  .dynamic-island { min-width: 126px; padding: 5px 11px; }
-  .island-compact { font-size: 11px; }
+@media (max-width: 760px) {
+  .wallet-grid { grid-template-columns: 1fr; }
+  .lifecycle-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
-  .home-screen { padding: 54px 14px 12px; }
-  .app-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
-  .app-tile { width: 78px; }
-  .app-squircle { width: 60px; height: 60px; }
-  .app-icon-svg { width: 30px; height: 30px; }
-  .cal-day { font-size: 24px; }
+@media (max-width: 680px) {
+  .ios-statusbar {
+    min-height: calc(44px + env(safe-area-inset-top, 0px));
+    padding: calc(6px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+  }
+  .status-brand-chip { display: none; }
+  .dynamic-island { min-width: 120px; max-width: 58vw; padding: 5px 11px; }
+  .island-compact { font-size: 11px; gap: 6px; }
+  .status-cc-btn { padding: 5px 7px; gap: 5px; }
+
+  .control-center {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: 360px;
+    margin-left: auto;
+    top: calc(50px + env(safe-area-inset-top, 0px));
+  }
+
+  .lock-screen {
+    padding: calc(54px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+  .lock-time { font-size: clamp(50px, 14vw, 76px); margin: 2px 0 14px; }
+  .lock-widgets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+  .lock-widget-pill { padding: 8px 9px; }
+
+  .home-screen {
+    padding: calc(52px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) calc(134px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+  }
+  .home-stage {
+    margin: 0;
+    gap: 14px;
+  }
+
+  /* Swipeable iOS Widget Stack on phones */
+  .widgets-row {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 4px;
+  }
+  .widgets-row::-webkit-scrollbar { display: none; }
+  .widgets-row > .ios-widget {
+    flex: 0 0 88%;
+    scroll-snap-align: center;
+    min-height: 152px;
+    padding: 15px 16px;
+  }
+  .widgets-row > .ios-widget:first-child {
+    grid-column: auto;
+    min-height: 152px;
+  }
+  .widgets-dots { display: flex; }
+
+  .app-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px 8px;
+  }
+  .app-tile { width: 100%; max-width: 84px; gap: 6px; }
+  .app-squircle { width: clamp(52px, 14.5vw, 62px); }
+  .app-icon-svg { width: 48%; height: 48%; }
+  .app-badge {
+    right: calc(50% - 32px);
+    min-width: 20px;
+    height: 20px;
+    font-size: 10.5px;
+  }
+  .cal-head { font-size: 9px; padding: 2px 0; }
+  .cal-day { font-size: clamp(20px, 5.5vw, 25px); line-height: 1.2; }
   .app-label { font-size: 11px; }
 
-  .ios-dock { gap: 10px; padding: 9px 13px; border-radius: 26px; }
-  .dock-item .app-squircle { width: 48px; height: 48px; }
+  .home-bottom-chrome {
+    gap: 8px;
+    padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .spotlight-pill-btn { padding: 5px 12px; font-size: 11.5px; }
+  .ios-dock {
+    max-width: calc(100vw - 20px);
+    gap: clamp(8px, 2.8vw, 14px);
+    padding: 8px 13px;
+    border-radius: 26px;
+  }
+  .dock-item .app-squircle { width: clamp(44px, 12vw, 52px); }
+  .dock-item .app-icon-svg { width: 50%; height: 50%; }
 
-  .app-viewport { padding: 48px 0 0; }
+  .app-viewport {
+    padding: calc(46px + env(safe-area-inset-top, 0px)) 0 0;
+  }
   .ios-app-window {
-    height: calc(100dvh - 48px);
+    width: 100%;
+    height: calc(100dvh - 46px - env(safe-area-inset-top, 0px));
     border-radius: 26px 26px 0 0;
   }
-  .app-scroll-body { padding: 16px 15px 22px; }
+  .app-nav-bar { padding: 11px 14px; }
+  .app-nav-title { font-size: 15px; }
+  .app-scroll-body { padding: 16px 15px 24px; }
 
+  .ios-segmented {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ios-segmented::-webkit-scrollbar { display: none; }
+  .ios-seg-btn { flex-shrink: 0; white-space: nowrap; }
+
+  #iosGlobeCanvas { width: min(250px, 68vw); height: auto; aspect-ratio: 1 / 1; }
   .services-store-grid { grid-template-columns: 1fr; }
   .wizard-options,
   .wizard-options.cols-3 { grid-template-columns: 1fr; }
   .ios-form-grid { grid-template-columns: 1fr; }
   .country-meta-row { grid-template-columns: 1fr; }
-  .lock-widgets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .lock-widget-pill { padding: 8px 9px; }
+  .ios-field input,
+  .ios-field select,
+  .ios-field textarea,
+  .imsg-composer input { font-size: 16px; }
+  .imsg-shell { min-height: min(440px, calc(100dvh - 190px)); }
+}
+
+@media (max-width: 420px) {
+  .island-wave { display: none; }
+  .status-left { font-size: 13px; }
+  .battery-pill { display: none; }
+}
+
+@media (max-width: 380px) {
+  .lock-time { font-size: 48px; }
+  .lock-widget-pill strong { font-size: 11.5px; }
+  .app-squircle { width: 50px; }
+  .app-badge { right: calc(50% - 27px); }
+  .dock-item .app-squircle { width: 42px; }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .ios-statusbar { min-height: 40px; padding-top: 4px; }
+  .lock-screen { padding: 46px 18px 14px; }
+  .lock-time { font-size: 46px; margin-bottom: 8px; }
+  .lock-widgets { margin-bottom: 10px; }
+  .home-screen { padding-top: 46px; padding-bottom: 106px; }
+  .home-bottom-chrome { gap: 4px; padding-bottom: 6px; }
+  .spotlight-pill-btn { display: none; }
+  .dock-item .app-squircle { width: 42px; }
+  .app-viewport { padding: 42px 10px 6px; }
+  .ios-app-window { height: calc(100dvh - 48px); border-radius: 22px; }
 }
