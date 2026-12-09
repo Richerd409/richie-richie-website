@@ -9,7 +9,6 @@
     lifecycle: { title: '5-Stage Lifecycle', cta: 'Run Planner', ctaApp: 'planner' },
     booking: { title: 'Book Consultation', cta: 'WhatsApp', ctaHref: 'https://wa.me/919944958020' },
     concierge: { title: 'Agency Concierge', cta: 'Book Slot', ctaApp: 'booking' },
-    playbook: { title: 'Sourcing Handbook', cta: 'Open Full Page', ctaHref: '/playbook' },
     about: { title: 'Agency & FAQ', cta: 'Contact Desk', ctaApp: 'booking' }
   };
 
@@ -24,7 +23,6 @@
     '#contact': 'booking',
     '#booking': 'booking',
     '#concierge': 'concierge',
-    '#playbook': 'playbook',
     '#about': 'about',
     '#faq': 'about'
   };
@@ -121,7 +119,6 @@
     { title: 'Singapore & APAC Corridor', sub: 'Singapore, Kuala Lumpur · SGT workday overlap', tag: 'Market', app: 'markets', country: 'sg' },
     { title: 'Australia Corridor', sub: 'Sydney, Melbourne, Brisbane · AEST overlap', tag: 'Market', app: 'markets', country: 'au' },
     { title: 'India (Tiruppur HQ)', sub: 'GST 33FOPPR0109H1ZW · Pan-India delivery', tag: 'Market', app: 'markets', country: 'in' },
-    { title: 'Tiruppur Sourcing Buyer Handbook ($39)', sub: '12-step knitwear sourcing field guide & templates', tag: 'Playbook', app: 'playbook' },
     { title: 'Founder & FAQ', sub: 'Richerd Gabriel Parker · GSTIN · Timezones & Engagement', tag: 'About', app: 'about' }
   ];
 
@@ -185,15 +182,15 @@
     applyMotion((localStorage.getItem('rr_ios_motion') || (prefReduced ? 'reduced' : 'full')) === 'reduced');
   } catch (e) {}
 
-  /* ---- Clocks & World Clock ---- */
+  /* ---- Clocks & World Clock (12-Hour AM/PM Mode) ---- */
   function formatTimeInZone(date, timeZone, withSeconds) {
     try {
       return new Intl.DateTimeFormat('en-US', {
         timeZone: timeZone,
-        hour: '2-digit',
+        hour: 'numeric',
         minute: '2-digit',
         second: withSeconds ? '2-digit' : undefined,
-        hour12: false
+        hour12: true
       }).format(date);
     } catch (e) {
       return '--:--';
@@ -202,19 +199,39 @@
 
   function updateAllClocks() {
     var now = new Date();
-    var localTime = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    var localTime = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    var digitsStr = localTime;
+    var ampmStr = '';
+    try {
+      var parts = new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      }).formatToParts(now);
+      var hr = '', mn = '', dp = '';
+      parts.forEach(function (p) {
+        if (p.type === 'hour') hr = p.value;
+        else if (p.type === 'minute') mn = p.value;
+        else if (p.type === 'dayPeriod') dp = p.value.toUpperCase();
+      });
+      if (hr && mn) digitsStr = hr + ':' + mn;
+      if (dp) ampmStr = dp;
+    } catch (e) {}
+
     var localDate = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     var monthShort = now.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
     var dayNum = String(now.getDate());
 
     var statusClock = document.getElementById('statusClock');
-    var lockTime = document.getElementById('lockTime');
+    var lockTimeDigits = document.getElementById('lockTimeDigits');
+    var lockTimeAmPm = document.getElementById('lockTimeAmPm');
     var lockDate = document.getElementById('lockDate');
     var calMonth = document.getElementById('calIconMonth');
     var calDay = document.getElementById('calIconDay');
 
     if (statusClock) statusClock.textContent = localTime;
-    if (lockTime) lockTime.textContent = localTime;
+    if (lockTimeDigits) lockTimeDigits.textContent = digitsStr;
+    if (lockTimeAmPm) lockTimeAmPm.textContent = ampmStr;
     if (lockDate) lockDate.textContent = localDate;
     if (calMonth) calMonth.textContent = monthShort;
     if (calDay) calDay.textContent = dayNum;
@@ -352,6 +369,7 @@
     if (!lockScreen) return;
     lockScreen.classList.add('unlocked');
     lockScreen.setAttribute('aria-hidden', 'true');
+    document.body.classList.add('device-unlocked');
     try { sessionStorage.setItem('rr_ios_unlocked', '1'); } catch (e) {}
   }
 
@@ -359,6 +377,7 @@
     if (!lockScreen) return;
     lockScreen.classList.remove('unlocked');
     lockScreen.setAttribute('aria-hidden', 'false');
+    document.body.classList.remove('device-unlocked');
     try { sessionStorage.removeItem('rr_ios_unlocked'); } catch (e) {}
   }
 
@@ -437,7 +456,7 @@
       if (faqEl) setTimeout(function () { faqEl.scrollIntoView({ behavior: 'smooth' }); }, 80);
     }
 
-    showIslandToast(meta.title, 'Richie&Richie iOS');
+    showIslandToast(meta.title, 'Richie&Richie Agency');
   }
 
   function closeApp() {
@@ -1128,7 +1147,7 @@
       timeRow.innerHTML = '';
       day.slots.forEach(function (iso) {
         var d = new Date(iso);
-        var label = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        var label = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'slot-pill' + (selectedSlotIso === iso ? ' active' : '');
@@ -1416,6 +1435,81 @@
     });
   }
 
+  /* ---- Pointer-Reactive Specular Sheen (MacBook / Desktop) ---- */
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.ios-widget, .store-card').forEach(function (card) {
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+  }
+
+  /* ---- Apple-Style Power-On Boot Screen ---- */
+  var bootScreen = document.getElementById('bootScreen');
+  var bootProgressFill = document.getElementById('bootProgressFill');
+  var bootTimers = [];
+
+  function finishBoot() {
+    bootTimers.forEach(function (t) { clearTimeout(t); });
+    bootTimers = [];
+    if (bootProgressFill) bootProgressFill.style.width = '100%';
+    if (bootScreen) {
+      bootScreen.classList.add('done');
+      bootScreen.setAttribute('aria-hidden', 'true');
+    }
+    document.body.classList.add('boot-ready');
+  }
+
+  function runBootSequence(forceReplay) {
+    if (!bootScreen) {
+      document.body.classList.add('boot-ready');
+      return;
+    }
+    var reducedMotion = root.getAttribute('data-motion') === 'reduced' ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    if (!forceReplay && window.location.hash && HASH_MAP[window.location.hash.toLowerCase()]) {
+      finishBoot();
+      return;
+    }
+
+    bootTimers.forEach(function (t) { clearTimeout(t); });
+    bootTimers = [];
+    document.body.classList.remove('boot-ready');
+    bootScreen.classList.remove('done');
+    bootScreen.setAttribute('aria-hidden', 'false');
+    if (bootProgressFill) bootProgressFill.style.width = '8%';
+
+    if (reducedMotion) {
+      bootTimers.push(setTimeout(finishBoot, 300));
+      return;
+    }
+
+    bootTimers.push(setTimeout(function () { if (bootProgressFill) bootProgressFill.style.width = '38%'; }, 220));
+    bootTimers.push(setTimeout(function () { if (bootProgressFill) bootProgressFill.style.width = '76%'; }, 900));
+    bootTimers.push(setTimeout(function () { if (bootProgressFill) bootProgressFill.style.width = '100%'; }, 1550));
+    bootTimers.push(setTimeout(finishBoot, 2050));
+  }
+
+  if (bootScreen) {
+    bootScreen.addEventListener('click', finishBoot);
+    document.addEventListener('keydown', function (e) {
+      if (!bootScreen.classList.contains('done') && e.key !== 'Tab') finishBoot();
+    });
+  }
+
+  var ccReplayBootBtn = document.getElementById('ccReplayBootBtn');
+  if (ccReplayBootBtn) {
+    ccReplayBootBtn.addEventListener('click', function () {
+      setControlCenter(false);
+      closeApp();
+      lockDevice();
+      runBootSequence(true);
+    });
+  }
+
   /* ---- Initial Session / Hash Routing ---- */
   function handleHash() {
     var h = (window.location.hash || '').toLowerCase();
@@ -1434,4 +1528,5 @@
       unlockDevice();
     }
   } catch (e) {}
+  runBootSequence(false);
 })();
