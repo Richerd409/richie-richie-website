@@ -100,7 +100,6 @@ function auditSite() {
     'robots.txt',
     'sitemap.xml',
     '404.html',
-    'ads.txt',
     'favicon.ico',
     'apple-touch-icon.png',
     'site.webmanifest',

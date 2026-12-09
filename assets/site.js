@@ -1317,3 +1317,32 @@
 
   mountLiveConcierge();
 })();
+
+
+/* Vercel Web Analytics — Automatic WhatsApp, Whop & Form Conversion Tracking */
+(function () {
+  document.addEventListener('click', function (e) {
+    var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!link || typeof window.va !== 'function') return;
+    var href = link.getAttribute('href') || '';
+    if (href.indexOf('wa.me') !== -1 || href.indexOf('api.whatsapp.com') !== -1) {
+      window.va('event', {
+        name: 'whatsapp_click',
+        data: { page: window.location.pathname, label: (link.textContent || '').trim().slice(0, 60) }
+      });
+    } else if (href.indexOf('whop.com/checkout') !== -1) {
+      window.va('event', {
+        name: 'whop_checkout_click',
+        data: { page: window.location.pathname }
+      });
+    }
+  });
+  document.addEventListener('submit', function (e) {
+    if (typeof window.va !== 'function') return;
+    var form = e.target;
+    window.va('event', {
+      name: 'form_submit',
+      data: { page: window.location.pathname, formId: (form && form.id) || 'unknown' }
+    });
+  });
+})();
