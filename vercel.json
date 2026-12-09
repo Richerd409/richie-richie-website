@@ -3,14 +3,14 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "richieandrichie.com"
         }
       ],
-      "destination": "https://www.richieandrichie.com/:path*",
+      "destination": "https://www.richieandrichie.com/$1",
       "permanent": true
     }
   ],
